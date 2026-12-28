@@ -377,3 +377,24 @@ body.sim-mode #hud { overflow: visible; flex: none; }
 body.sim-mode #shop { margin-top: 0; }
 .sim-stat { padding: 0; font-size: 10px; }
 .sim-team { margin-top: 5px; padding: 4px 6px; }
+
+/* Меню настройки симуляции боя */
+.sim-setup-box { width: 520px; max-width: 100%; }
+.sim-setup-box .settings-row label { width: 170px; }
+.sim-setup-box .settings-select { min-width: 0; }
+.settings-number {
+    width: 86px; padding: 8px; background: #2a3a2a; color: #d0d8c8;
+    border: 1px solid #556b2f; border-radius: 4px; font-family: inherit;
+    font-size: 13px; text-align: center;
+}
+.settings-inline-hint { color: #7a8a6a; font-size: 11px; letter-spacing: 0.5px; }
+.sim-setup-hint {
+    margin-top: 12px; padding: 10px 12px; border: 1px solid #3f5235;
+    border-radius: 5px; background: rgba(10, 14, 10, 0.5);
+    color: #9fb07a; font-size: 11px; line-height: 1.5; letter-spacing: 0.5px;
+}
+@media (max-width: 900px), (pointer: coarse) {
+    .sim-setup-box .settings-row { padding: 9px 0; gap: 8px; }
+    .sim-setup-box .settings-row label { width: 130px; font-size: 11px; }
+    .settings-inline-hint { display: none; }
+}

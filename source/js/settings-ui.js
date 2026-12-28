@@ -4,8 +4,9 @@
 
 import { НАСТРОЙКИ } from './config.js';
 import { установитьТуман, обновитьТуман } from './fog.js';
-import { установитьПесочницу, установитьСложность, установитьСложностьИИ } from './economy.js';
+import { установитьПесочницу, установитьСложность } from './economy.js';
 import { установитьГромкость, получитьГромкость } from './audio.js';
+import { подключитьSelectСложностиИИ } from './ai-difficulty.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -67,28 +68,8 @@ export function инициализироватьНастройкиUI({ юнит�
     }
 
     // === СЛОЖНОСТЬ ИИ В СИМУЛЯЦИИ (отдельно для каждой стороны) ===
-    function настроитьСложностьИИ(команда, idЭлемента) {
-        const select = $(idЭлемента);
-        if (!select) return;
-        const ключ = `african_storm_ai_${команда}`;
-        let сохранённая = null;
-        try {
-            сохранённая = localStorage.getItem(ключ);
-        } catch (e) {}
-        if (сохранённая && НАСТРОЙКИ.СЛОЖНОСТЬ[сохранённая]) {
-            select.value = сохранённая;
-        }
-        установитьСложностьИИ(команда, select.value);
-        select.addEventListener('change', () => {
-            установитьСложностьИИ(команда, select.value);
-            try {
-                localStorage.setItem(ключ, select.value);
-            } catch (e) {}
-            обновитьИнтерфейс();
-        });
-    }
-    настроитьСложностьИИ('gurun', 'ai-difficulty-gurun');
-    настроитьСложностьИИ('burun', 'ai-difficulty-burun');
+    подключитьSelectСложностиИИ($('ai-difficulty-gurun'), 'gurun', { обновитьИнтерфейс });
+    подключитьSelectСложностиИИ($('ai-difficulty-burun'), 'burun', { обновитьИнтерфейс });
 
     return { чекбоксПесочницы, выборСложности };
 }
