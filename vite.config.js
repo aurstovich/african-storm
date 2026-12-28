@@ -1,9 +1,12 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-    base: './', // <--- ВАЖНО: точка и слэш!
+    // Исходники лежат в source/, а готовую сборку кладём в dist/
+    // (и при необходимости — в корень репозитория командой npm run build:root)
+    root: 'source',
+    base: './',
     build: {
-        outDir: 'dist',
+        outDir: '../dist',
         emptyOutDir: true
     }
 });

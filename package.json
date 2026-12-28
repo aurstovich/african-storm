@@ -1,0 +1,17 @@
+{
+  "name": "african-storm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Африканский шторм — браузерная RTS и симуляция боя ИИ против ИИ",
+  "scripts": {
+    "dev": "vite --open",
+    "start": "vite --open",
+    "build": "vite build",
+    "preview": "vite preview --open",
+    "build:root": "vite build && node scripts/copy-build.mjs"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}

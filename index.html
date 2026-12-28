@@ -7,10 +7,10 @@
     <meta name="mobile-web-app-capable" content="yes">
     <title>Африканский шторм</title>
     <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/index-CFtnTow0.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Blxex3c0.css">
+  <script type="module" crossorigin src="./assets/index-DkaxbM6J.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dgr5MlG9.css">
 </head>
-<body>
+<body class="classic-mode">
 
     <div id="vignette"></div>
 
@@ -28,8 +28,9 @@
                     <small>ГОРОД ГУРУН · 2024</small>
                 </div>
             </div>
-            
-            <div class="hud-block">
+
+            <!-- КЛАССИКА: обстановка -->
+            <div class="hud-block classic-only" id="classic-status">
                 <div class="title">
                     <span>ОБСТАНОВКА</span>
                     <span class="icon">📊</span>
@@ -51,7 +52,6 @@
                     <div class="bar-burun" id="bar-burun" style="width:0%"></div>
                     <div class="bar-neutral" id="bar-neutral" style="width:100%"></div>
                 </div>
-
                 <div style="height:8px"></div>
                 <div class="hud-row">
                     <span class="label">🛡 Мораль Гурундии</span>
@@ -67,7 +67,6 @@
                 <div class="bar-wrap" style="height:6px;">
                     <div id="morale-burun-bar" style="height:100%; background:#4caf50; width:100%; border-radius:3px;"></div>
                 </div>
-
                 <div style="height:8px"></div>
                 <div class="hud-row">
                     <span class="label">💀 Потери Гурундии</span>
@@ -79,7 +78,55 @@
                 </div>
             </div>
 
-            <div class="hud-block" id="info-block">
+            <!-- СИМУЛЯЦИЯ: ход боя и сводка сторон -->
+            <div class="hud-block sim-only" id="sim-status">
+                <div class="title">
+                    <span>ХОД БОЯ</span>
+                    <span class="icon">⚔️</span>
+                </div>
+                <div class="hud-row">
+                    <span class="label">⏱ Время</span>
+                    <span class="value" id="sim-time">00:00</span>
+                </div>
+                <div class="hud-row">
+                    <span class="label">🏆 Серия</span>
+                    <span class="value" id="sim-series">0 : 0</span>
+                </div>
+
+                <div class="sim-team gurun" id="sim-team-gurun">
+                    <div class="sim-team-head">
+                        <span class="sim-team-name gurun">Гурундия</span>
+                        <span class="sim-team-tag" id="sim-gurun-tag">ИИ</span>
+                    </div>
+                    <div class="sim-stat"><span>🏢 Здания</span><b id="sim-gurun-buildings">0</b></div>
+                    <div class="sim-stat"><span>⭐ Очки</span><b id="sim-gurun-points">0</b></div>
+                    <div class="sim-stat"><span>📈 Доход</span><b id="sim-gurun-income">+0 / 3с</b></div>
+                    <div class="sim-stat"><span>🎖 Отряды</span><b id="sim-gurun-units">0</b></div>
+                    <div class="sim-stat"><span>💀 Потери</span><b id="sim-gurun-losses">0</b></div>
+                    <div class="sim-stat"><span>🛡 Мораль</span><b id="sim-gurun-morale-text">100%</b></div>
+                    <div class="bar-wrap" style="height:6px;">
+                        <div id="sim-gurun-morale-bar" style="height:100%; background:#4caf50; width:100%; border-radius:3px;"></div>
+                    </div>
+                </div>
+
+                <div class="sim-team burun" id="sim-team-burun">
+                    <div class="sim-team-head">
+                        <span class="sim-team-name burun">Бурундия</span>
+                        <span class="sim-team-tag" id="sim-burun-tag">ИИ</span>
+                    </div>
+                    <div class="sim-stat"><span>🏢 Здания</span><b id="sim-burun-buildings">0</b></div>
+                    <div class="sim-stat"><span>⭐ Очки</span><b id="sim-burun-points">0</b></div>
+                    <div class="sim-stat"><span>📈 Доход</span><b id="sim-burun-income">+0 / 3с</b></div>
+                    <div class="sim-stat"><span>🎖 Отряды</span><b id="sim-burun-units">0</b></div>
+                    <div class="sim-stat"><span>💀 Потери</span><b id="sim-burun-losses">0</b></div>
+                    <div class="sim-stat"><span>🛡 Мораль</span><b id="sim-burun-morale-text">100%</b></div>
+                    <div class="bar-wrap" style="height:6px;">
+                        <div id="sim-burun-morale-bar" style="height:100%; background:#4caf50; width:100%; border-radius:3px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hud-block player-only" id="info-block">
                 <div class="title">
                     <span>ВЫДЕЛЕНИЕ</span>
                     <span class="icon">🎯</span>
@@ -89,7 +136,7 @@
                 </div>
             </div>
 
-            <div class="hud-block">
+            <div class="hud-block player-only" id="resources-block">
                 <div class="title">
                     <span>РЕСУРСЫ</span>
                     <span class="icon">⭐</span>
@@ -105,7 +152,7 @@
             </div>
         </div>
 
-        <div id="shop" class="hud-block">
+        <div id="shop" class="hud-block player-only">
             <div class="title">
                 <span>ПОДКРЕПЛЕНИЯ</span>
                 <span class="icon">🪖</span>
@@ -127,30 +174,70 @@
                 <span class="cost">6 ⭐</span>
             </button>
         </div>
+
+        <!-- СИМУЛЯЦИЯ: вмешательство наблюдателя -->
+        <div id="intervention" class="hud-block sim-only">
+            <div class="title">
+                <span>ВМЕШАТЕЛЬСТВО</span>
+                <span class="icon">🛠</span>
+            </div>
+            <div class="interv-sides">
+                <button class="interv-side-btn active" id="interv-side-gurun" data-side="gurun">Гурундия</button>
+                <button class="interv-side-btn" id="interv-side-burun" data-side="burun">Бурундия</button>
+            </div>
+            <div class="interv-row">
+                <button class="interv-btn" id="interv-points" title="Добавить очки выбранной стороне">+10 ⭐</button>
+                <button class="interv-btn" id="interv-sandbox" title="Неограниченные очки и мгновенный спавн">Песочница: выкл</button>
+            </div>
+            <div class="interv-units">
+                <button class="shop-btn interv-unit" data-unit="infantry"><span class="btn-name">🪖 Пехота</span></button>
+                <button class="shop-btn interv-unit" data-unit="sniper"><span class="btn-name">🎯 Снайперы</span></button>
+                <button class="shop-btn interv-unit" data-unit="rpg"><span class="btn-name">💥 РПГ</span></button>
+                <button class="shop-btn interv-unit" data-unit="tank"><span class="btn-name">🚀 Танк</span></button>
+            </div>
+            <button class="interv-take" id="btn-take-control">ВЗЯТЬ УПРАВЛЕНИЕ: ГУРУНДИЯ</button>
+            <button class="interv-return" id="btn-return-ai" style="display:none;">ВЕРНУТЬ ИИ</button>
+        </div>
     </div>
 
-    <div id="controls-hint">
+    <div id="controls-hint" class="classic-only">
         <b>ЛКМ</b> — выделить | <b>ПКМ</b> — идти / атаковать / войти<br>
         <b>1</b> — купить пехоту | <b>2</b> — купить снайперов | <b>3</b> — купить РПГ | <b>4</b> — купить танк<br>
         <b>A</b> — атаковать / идти к курсору | <b>E</b> — стоп | <b>Q</b> — снять выделение<br>
-        <b>F1–F4</b> — группы | <b>Ctrl+F1–F5</b> — назначить<br>
+        <b>F1–F5</b> — группы | <b>Ctrl+F1–F5</b> — назначить<br>
         <b>Пробел</b> — центрировать на выделенных | <b>H</b> — домой<br>
-        <b>WASD</b> — камера | <b>Колесо</b> — зум | <b>Esc</b> — пауза | <b>F5</b> — сохранить | <b>Tab</b> — свернуть панель
+        <b>WASD</b> — камера | <b>Колесо</b> — зум | <b>Esc</b> — пауза | <b>F5</b> — сохранить
+    </div>
+
+    <div id="sim-controls-hint" class="sim-only">
+        <b>WASD</b> — камера | <b>Колесо</b> — зум | <b>Пробел</b> — пауза / продолжить<br>
+        <b>1× 2× 4×</b> — скорость | <b>− / +</b> — скорость | <b>Tab</b> — панель | <b>Esc</b> — меню<br>
+        Наблюдатель видит всю карту · вмешательство и перехват стороны — в панели справа
     </div>
 
     <button id="pause-btn" title="Пауза (Esc)">⏸</button>
+
+    <div id="sim-speed" class="sim-only" style="display:none;">
+        <button id="sim-pause-toggle" title="Пауза симуляции (Пробел)">⏸</button>
+        <button class="speed-btn active" data-speed="1" title="Обычная скорость">1×</button>
+        <button class="speed-btn" data-speed="2" title="Ускорение ×2">2×</button>
+        <button class="speed-btn" data-speed="4" title="Ускорение ×4">4×</button>
+    </div>
+
+    <canvas id="game"></canvas>
 
     <div id="main-menu" class="overlay">
         <div class="menu-box">
             <h1 class="game-logo">АФРИКАНСКИЙ ШТОРМ</h1>
             <div class="menu-subtitle">ГОРОД ГУРУН · 2024</div>
             <div class="menu-buttons">
-                <button class="menu-btn primary" id="btn-start">НАЧАТЬ ИГРУ</button>
+                <button class="menu-btn primary" id="btn-sim">СИМУЛЯЦИЯ БОЯ</button>
+                <button class="menu-btn" id="btn-start">ИГРА ЗА ГУРУНДИЮ</button>
                 <button class="menu-btn" id="btn-continue" style="display:none">ПРОДОЛЖИТЬ</button>
                 <button class="menu-btn" id="btn-settings-main">НАСТРОЙКИ</button>
                 <button class="menu-btn" id="btn-quit">ВЫХОД</button>
             </div>
-            <div class="menu-footer">Гурундия vs Бурундия · уничтожь противника</div>
+            <div class="menu-footer">Гурундия vs Бурундия · симуляция боя ИИ</div>
             <div class="menu-footer" id="save-info" style="display:none"></div>
         </div>
     </div>
@@ -158,11 +245,12 @@
     <div id="settings-menu" class="overlay hidden">
         <div class="menu-box">
             <h2 class="menu-header">НАСТРОЙКИ</h2>
-                <div class="settings-row" style="margin-top: 10px;">
+
+            <div class="settings-row" style="margin-top: 10px;">
                 <label style="width: auto; flex: 1;">Режим песочницы</label>
                 <input type="checkbox" id="sandbox-toggle" style="width: 20px; height: 20px; cursor: pointer;">
             </div>
-            
+
             <div class="settings-row">
                 <label for="volume">Громкость</label>
                 <input type="range" id="volume" min="0" max="100" value="70">
@@ -174,9 +262,28 @@
                 <input type="checkbox" id="fog-toggle" checked style="width: 20px; height: 20px; cursor: pointer;">
             </div>
 
-            <div class="settings-row" style="margin-top: 10px;">
+            <div class="settings-subtitle">Классическая игра</div>
+            <div class="settings-row">
                 <label for="difficulty">Сложность</label>
-                <select id="difficulty" style="flex: 1; padding: 8px; background: #2a3a2a; color: #d0d8c8; border: 1px solid #556b2f; border-radius: 4px; font-family: inherit; cursor: pointer;">
+                <select id="difficulty" class="settings-select">
+                    <option value="легкий">ЛЕГКИЙ</option>
+                    <option value="нормальный" selected>НОРМАЛЬНЫЙ</option>
+                    <option value="сложный">СЛОЖНЫЙ</option>
+                </select>
+            </div>
+
+            <div class="settings-subtitle">Симуляция боя — сложность ИИ</div>
+            <div class="settings-row">
+                <label for="ai-difficulty-gurun">ИИ Гурундии</label>
+                <select id="ai-difficulty-gurun" class="settings-select">
+                    <option value="легкий">ЛЕГКИЙ</option>
+                    <option value="нормальный" selected>НОРМАЛЬНЫЙ</option>
+                    <option value="сложный">СЛОЖНЫЙ</option>
+                </select>
+            </div>
+            <div class="settings-row">
+                <label for="ai-difficulty-burun">ИИ Бурундии</label>
+                <select id="ai-difficulty-burun" class="settings-select">
                     <option value="легкий">ЛЕГКИЙ</option>
                     <option value="нормальный" selected>НОРМАЛЬНЫЙ</option>
                     <option value="сложный">СЛОЖНЫЙ</option>
@@ -192,42 +299,10 @@
     <div id="pause-menu" class="overlay hidden">
         <div class="menu-box">
             <h2 class="menu-header">ПАУЗА</h2>
-
-            <div class="save-slots">
-                <div class="save-slot" data-слот="1">
-                    <span class="slot-name">Слот 1</span>
-                    <span class="slot-info" id="slot-info-1">—</span>
-                    <button class="slot-btn save" data-слот="1">💾 Сохранить</button>
-                    <button class="slot-btn load" data-слот="1" disabled>📂 Загрузить</button>
-                </div>
-                <div class="save-slot" data-слот="2">
-                    <span class="slot-name">Слот 2</span>
-                    <span class="slot-info" id="slot-info-2">—</span>
-                    <button class="slot-btn save" data-слот="2">💾 Сохранить</button>
-                    <button class="slot-btn load" data-слот="2" disabled>📂 Загрузить</button>
-                </div>
-                <div class="save-slot" data-слот="3">
-                    <span class="slot-name">Слот 3</span>
-                    <span class="slot-info" id="slot-info-3">—</span>
-                    <button class="slot-btn save" data-слот="3">💾 Сохранить</button>
-                    <button class="slot-btn load" data-слот="3" disabled>📂 Загрузить</button>
-                </div>
-                <div class="save-slot" data-слот="4">
-                    <span class="slot-name">Слот 4</span>
-                    <span class="slot-info" id="slot-info-4">—</span>
-                    <button class="slot-btn save" data-слот="4">💾 Сохранить</button>
-                    <button class="slot-btn load" data-слот="4" disabled>📂 Загрузить</button>
-                </div>
-            </div>
-
-            <div class="save-slot auto" data-слот="auto">
-                <span class="slot-name">Автосохранение</span>
-                <span class="slot-info" id="slot-info-auto">—</span>
-                <button class="slot-btn load" data-слот="auto" disabled>📂 Загрузить</button>
-            </div>
-
             <div class="menu-buttons">
                 <button class="menu-btn primary" id="btn-resume">ПРОДОЛЖИТЬ</button>
+                <button class="menu-btn classic-only" id="btn-save">СОХРАНИТЬ ИГРУ</button>
+                <button class="menu-btn sim-only" id="btn-restart">ЗАНОВО</button>
                 <button class="menu-btn" id="btn-settings-pause">НАСТРОЙКИ</button>
                 <button class="menu-btn danger" id="btn-to-menu">ВЫЙТИ В ГЛАВНОЕ МЕНЮ</button>
             </div>
@@ -238,6 +313,7 @@
         <div class="menu-box">
             <h1 class="end-title" id="end-title">ПОБЕДА</h1>
             <div class="end-subtitle" id="end-subtitle">Противник уничтожен</div>
+            <div class="end-stats sim-only" id="end-stats"></div>
             <div class="menu-buttons">
                 <button class="menu-btn primary" id="btn-end-restart">ИГРАТЬ СНОВА</button>
                 <button class="menu-btn" id="btn-end-menu">В ГЛАВНОЕ МЕНЮ</button>
