@@ -210,7 +210,7 @@ export class Отряд {
         }
         const радиус = this.радиус;
         const начX = this.x, начY = this.y;
-        if (прямойПутьСвободен(this.x, this.y, t.x, t.y)) {
+        if (прямойПутьСвободен(this.x, this.y, t.x, t.y, радиус + 1)) {
             this.путь = null;
         } else {
             if (!this.путьЦель ||
