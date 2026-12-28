@@ -147,6 +147,16 @@ export function построитьГород(названиеКарты = 'gurun
 }
 
 export function добавитьПолевоеТело(x, y, команда) {
-    полевые_тела.push({ x: x + (Math.random() - 0.5) * 30, y: y + (Math.random() - 0.5) * 30, угол: Math.random() * Math.PI * 2, длина: 7 + Math.random() * 4, команда, пятно: 5 + Math.random() * 5, создано: performance.now() });
+    полевые_тела.push({
+        x: x + (Math.random() - 0.5) * 30,
+        y: y + (Math.random() - 0.5) * 30,
+        угол: Math.random() * Math.PI * 2,
+        длина: 7 + Math.random() * 4,
+        команда,
+        пятно: 5 + Math.random() * 5,
+        жизнь: НАСТРОЙКИ.ВРЕМЯ_ЖИЗНИ_ТРУПА,
+        максЖизнь: НАСТРОЙКИ.ВРЕМЯ_ЖИЗНИ_ТРУПА,
+        создано: performance.now()
+    });
     звукСмертиБойца();
 }
