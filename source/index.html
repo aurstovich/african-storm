@@ -99,7 +99,8 @@
                     </div>
                     <div class="sim-stat"><span>🏢 Здания</span><b id="sim-gurun-buildings">0</b></div>
                     <div class="sim-stat"><span>⭐ Очки</span><b id="sim-gurun-points">0</b></div>
-                    <div class="sim-stat"><span>📈 Доход</span><b id="sim-gurun-income">+0 / 3с</b></div>
+                    <div class="sim-stat"><span>📈 Доход</span><b id="sim-gurun-income">+0 / 10с</b></div>
+                    <div class="sim-stat"><span>💸 Содержание</span><b id="sim-gurun-upkeep">−0 / 10с</b></div>
                     <div class="sim-stat"><span>🎖 Отряды</span><b id="sim-gurun-units">0</b></div>
                     <div class="sim-stat"><span>💀 Потери</span><b id="sim-gurun-losses">0</b></div>
                     <div class="sim-stat"><span>🛡 Мораль</span><b id="sim-gurun-morale-text">100%</b></div>
@@ -115,7 +116,8 @@
                     </div>
                     <div class="sim-stat"><span>🏢 Здания</span><b id="sim-burun-buildings">0</b></div>
                     <div class="sim-stat"><span>⭐ Очки</span><b id="sim-burun-points">0</b></div>
-                    <div class="sim-stat"><span>📈 Доход</span><b id="sim-burun-income">+0 / 3с</b></div>
+                    <div class="sim-stat"><span>📈 Доход</span><b id="sim-burun-income">+0 / 10с</b></div>
+                    <div class="sim-stat"><span>💸 Содержание</span><b id="sim-burun-upkeep">−0 / 10с</b></div>
                     <div class="sim-stat"><span>🎖 Отряды</span><b id="sim-burun-units">0</b></div>
                     <div class="sim-stat"><span>💀 Потери</span><b id="sim-burun-losses">0</b></div>
                     <div class="sim-stat"><span>🛡 Мораль</span><b id="sim-burun-morale-text">100%</b></div>
@@ -146,7 +148,11 @@
                 </div>
                 <div class="hud-row">
                     <span class="label">Доход</span>
-                    <span class="value" id="income">+0 / 3с</span>
+                    <span class="value" id="income">+0 / 10с</span>
+                </div>
+                <div class="hud-row">
+                    <span class="label">Содержание</span>
+                    <span class="value" id="upkeep">−0 / 10с</span>
                 </div>
             </div>
         </div>
@@ -158,19 +164,19 @@
             </div>
             <button class="shop-btn" id="btn-infantry" disabled>
                 <span class="btn-name">🪖 Пехота (7)</span>
-                <span class="cost">2 ⭐</span>
+                <span class="cost">4 ⭐</span>
             </button>
             <button class="shop-btn" id="btn-sniper" disabled>
                 <span class="btn-name">🎯 Снайперы (4)</span>
-                <span class="cost">3 ⭐</span>
+                <span class="cost">6 ⭐</span>
             </button>
             <button class="shop-btn" id="btn-rpg" disabled>
                 <span class="btn-name">💥 РПГ-расчёт (2)</span>
-                <span class="cost">4 ⭐</span>
+                <span class="cost">8 ⭐</span>
             </button>
             <button class="shop-btn" id="btn-tank" disabled>
                 <span class="btn-name">🚀 Танк Т-62</span>
-                <span class="cost">6 ⭐</span>
+                <span class="cost">12 ⭐</span>
             </button>
         </div>
 
