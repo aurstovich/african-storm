@@ -9,7 +9,10 @@
     "start": "vite --open",
     "build": "vite build",
     "preview": "vite preview --open",
-    "build:root": "vite build && node scripts/copy-build.mjs"
+    "build:root": "vite build && node scripts/copy-build.mjs",
+    "ai:sim": "node scripts/ai/simulator.mjs",
+    "ai:eval": "node scripts/ai/evaluate.mjs",
+    "ai:train": "node scripts/ai/train.mjs"
   },
   "devDependencies": {
     "vite": "^5.0.0"
