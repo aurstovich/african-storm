@@ -51,30 +51,156 @@ function прямойПутьСвободен(x1, y1, x2, y2) {
     return true;
 }
 
-function найтиТочкуОбхода(отX, отY, доХ, доУ) {
-    const dx = доХ - отX, dy = доУ - отY;
-    const расстояние = Math.hypot(dx, dy), шагов = Math.ceil(расстояние / 10);
-    let блок = null;
-    for (let i = 1; i < шагов; i++) {
-        const з = точкаВЗдании(отX + dx * (i/шагов), отY + dy * (i/шагов), 5);
-        if (з) { блок = з; break; }
+// ===== ПОИСК ПУТИ A* ПО СЕТКЕ 25 px =====
+const КЛЕТКА_ПУТИ = 25;
+const КОЛ_ПУТИ = Math.ceil(НАСТРОЙКИ.РАЗМЕР_МИРА / КЛЕТКА_ПУТИ);
+const РЯД_ПУТИ = КОЛ_ПУТИ;
+const ВСЕГО_КЛЕТОК = КОЛ_ПУТИ * РЯД_ПУТИ;
+const индексКлетки = (x, y) => y * КОЛ_ПУТИ + x;
+const центрКлетки = (i) => ({ x: ((i % КОЛ_ПУТИ) + 0.5) * КЛЕТКА_ПУТИ, y: (Math.floor(i / КОЛ_ПУТИ) + 0.5) * КЛЕТКА_ПУТИ });
+
+function создатьОчередьПути() {
+    const s = [];
+    return {
+        пусто: () => s.length === 0,
+        положить(t, e) {
+            s.push({ инд: t, приоритет: e });
+            let i = s.length - 1;
+            while (i > 0) {
+                const n = (i - 1) >> 1;
+                if (s[n].приоритет <= s[i].приоритет) break;
+                [s[n], s[i]] = [s[i], s[n]];
+                i = n;
+            }
+        },
+        взять() {
+            const t = s[0], e = s.pop();
+            if (s.length > 0) {
+                s[0] = e;
+                let i = 0;
+                for (;;) {
+                    const n = 2 * i + 1, r = n + 1;
+                    let a = i;
+                    if (n < s.length && s[n].приоритет < s[a].приоритет) a = n;
+                    if (r < s.length && s[r].приоритет < s[a].приоритет) a = r;
+                    if (a === i) break;
+                    [s[i], s[a]] = [s[a], s[i]];
+                    i = a;
+                }
+            }
+            return t;
+        }
+    };
+}
+
+function эвристикаПути(a, b) {
+    const ax = a % КОЛ_ПУТИ, ay = (a / КОЛ_ПУТИ) | 0;
+    const bx = b % КОЛ_ПУТИ, by = (b / КОЛ_ПУТИ) | 0;
+    const dx = Math.abs(ax - bx), dy = Math.abs(ay - by);
+    return dx + dy + (Math.SQRT2 - 2) * Math.min(dx, dy);
+}
+
+function ближайшаяСвободнаяКлетка(заблокирована, wx, wy) {
+    const cx = Math.max(0, Math.min(КОЛ_ПУТИ - 1, Math.floor(wx / КЛЕТКА_ПУТИ)));
+    const cy = Math.max(0, Math.min(РЯД_ПУТИ - 1, Math.floor(wy / КЛЕТКА_ПУТИ)));
+    if (!заблокирована[индексКлетки(cx, cy)]) return индексКлетки(cx, cy);
+    for (let r = 1; r <= 8; r++) {
+        for (let dx = -r; dx <= r; dx++) {
+            for (let dy = -r; dy <= r; dy++) {
+                if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+                const nx = cx + dx, ny = cy + dy;
+                if (nx < 0 || nx >= КОЛ_ПУТИ || ny < 0 || ny >= РЯД_ПУТИ) continue;
+                const ni = индексКлетки(nx, ny);
+                if (!заблокирована[ni]) return ni;
+            }
+        }
     }
-    if (!блок) return null;
-    const отступ = 20;
-    const углы = [
-        { x: блок.x - отступ, y: блок.y - отступ },
-        { x: блок.x + блок.ширина + отступ, y: блок.y - отступ },
-        { x: блок.x + блок.ширина + отступ, y: блок.y + блок.высота + отступ },
-        { x: блок.x - отступ, y: блок.y + блок.высота + отступ }
-    ];
-    let лучшийУгол = null, лучшаяДистанция = Infinity;
-    for (const угол of углы) {
-        if (точкаВЗдании(угол.x, угол.y, 5)) continue;
-        if (!прямойПутьСвободен(отX, отY, угол.x, угол.y)) continue;
-        const d = Math.hypot(угол.x - доХ, угол.y - доУ);
-        if (d < лучшаяДистанция) { лучшаяДистанция = d; лучшийУгол = угол; }
+    return -1;
+}
+
+function найтиПуть(sx, sy, tx, ty, запас) {
+    const заблокирована = new Uint8Array(ВСЕГО_КЛЕТОК);
+    for (const з of здания) {
+        const x0 = Math.max(0, Math.floor((з.x - запас) / КЛЕТКА_ПУТИ));
+        const x1 = Math.min(КОЛ_ПУТИ - 1, Math.floor((з.x + з.ширина + запас) / КЛЕТКА_ПУТИ));
+        const y0 = Math.max(0, Math.floor((з.y - запас) / КЛЕТКА_ПУТИ));
+        const y1 = Math.min(РЯД_ПУТИ - 1, Math.floor((з.y + з.высота + запас) / КЛЕТКА_ПУТИ));
+        for (let y = y0; y <= y1; y++) {
+            for (let x = x0; x <= x1; x++) {
+                const ц = центрКлетки(индексКлетки(x, y));
+                if (ц.x > з.x - запас && ц.x < з.x + з.ширина + запас &&
+                    ц.y > з.y - запас && ц.y < з.y + з.высота + запас) {
+                    заблокирована[индексКлетки(x, y)] = 1;
+                }
+            }
+        }
     }
-    return лучшийУгол;
+    const ст = ближайшаяСвободнаяКлетка(заблокирована, sx, sy);
+    const финиш = ближайшаяСвободнаяКлетка(заблокирована, tx, ty);
+    if (ст < 0 || финиш < 0 || ст === финиш) return null;
+
+    const расстояние = new Float32Array(ВСЕГО_КЛЕТОК).fill(Infinity);
+    const предок = new Int32Array(ВСЕГО_КЛЕТОК).fill(-1);
+    const закрыта = new Uint8Array(ВСЕГО_КЛЕТОК);
+    const очередь = создатьОчередьПути();
+    расстояние[ст] = 0;
+    очередь.положить(ст, эвристикаПути(ст, финиш));
+    let найдено = false;
+    while (!очередь.пусто()) {
+        const { инд: тек } = очередь.взять();
+        if (закрыта[тек]) continue;
+        закрыта[тек] = 1;
+        if (тек === финиш) { найдено = true; break; }
+        const cx = тек % КОЛ_ПУТИ, cy = (тек / КОЛ_ПУТИ) | 0;
+        for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+                if (dx === 0 && dy === 0) continue;
+                const nx = cx + dx, ny = cy + dy;
+                if (nx < 0 || nx >= КОЛ_ПУТИ || ny < 0 || ny >= РЯД_ПУТИ) continue;
+                const сосед = индексКлетки(nx, ny);
+                if (заблокирована[сосед] || закрыта[сосед]) continue;
+                if (dx !== 0 && dy !== 0 &&
+                    (заблокирована[индексКлетки(cx, ny)] || заблокирована[индексКлетки(nx, cy)])) continue;
+                const новое = расстояние[тек] + (dx !== 0 && dy !== 0 ? Math.SQRT2 : 1);
+                if (новое >= расстояние[сосед]) continue;
+                расстояние[сосед] = новое;
+                предок[сосед] = тек;
+                очередь.положить(сосед, новое + эвристикаПути(сосед, финиш));
+            }
+        }
+    }
+    if (!найдено) return null;
+
+    const клетки = [];
+    for (let тек = финиш; тек !== -1; тек = предок[тек]) {
+        клетки.push(центрКлетки(тек));
+        if (тек === ст) break;
+    }
+    клетки.reverse();
+    const путь = [];
+    let g = 0;
+    while (g < клетки.length - 1) {
+        let x = клетки.length - 1;
+        for (; x > g + 1 && !прямойПутьСвободен(клетки[g].x, клетки[g].y, клетки[x].x, клетки[x].y); x--);
+        путь.push(клетки[x]);
+        g = x;
+    }
+    return путь.length ? путь : null;
+}
+
+function точкаПодходаКЗданию(з, x, y, радиус) {
+    const cx = з.x + з.ширина / 2, cy = з.y + з.высота / 2;
+    let dx = x - cx, dy = y - cy;
+    if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) { dx = 0; dy = 1; }
+    const h = Math.hypot(dx, dy);
+    const ux = dx / h, uy = dy / h;
+    const hw = з.ширина / 2, hh = з.высота / 2;
+    const край = Math.min(
+        Math.abs(ux) > 1e-6 ? hw / Math.abs(ux) : Infinity,
+        Math.abs(uy) > 1e-6 ? hh / Math.abs(uy) : Infinity
+    );
+    const отступ = радиус + 12;
+    return { x: cx + ux * (край + отступ), y: cy + uy * (край + отступ) };
 }
 
 export class Отряд {
@@ -92,7 +218,10 @@ export class Отряд {
         this.вГарнизоне = null;
         this.приказВойтиВ = null;
         this.накопленныйУрон = 0;
-        this.обходнаяТочка = null;
+        this.путь = null;
+        this.путьИндекс = 0;
+        this.путьЦель = null;
+        this.таймерПути = 0;
 
         // Для танка: угол поворота (в радианах)
         this.уголПоворота = 0;
@@ -165,6 +294,7 @@ export class Отряд {
         if (!this.жив) return;
         if (this.перезарядка > 0) this.перезарядка -= кадровПрошло;
         if (this.перезарядкаГранаты > 0) this.перезарядкаГранаты -= кадровПрошло;
+        if (this.таймерПути > 0) this.таймерПути -= кадровПрошло;
 
         if (this.вГарнизоне) { this.стрелятьПоВрагу(всеЮниты); return; }
         if (this.приказВойтиВ) { this.идтиКЗданию(кадровПрошло); return; }
@@ -187,21 +317,42 @@ export class Отряд {
     }
 
     идтиКЗданию(кадровПрошло) {
-        if (this.техника) { this.приказВойтиВ = null; return; }
+        if (this.техника) { this.приказВойтиВ = null; this.путь = null; return; }
 
         const з = this.приказВойтиВ;
         if (!з) return;
         const cx = з.x + з.ширина / 2, cy = з.y + з.высота / 2;
-        const dx = cx - this.x, dy = cy - this.y, дистанция = Math.hypot(dx, dy);
+        const дистанция = Math.hypot(cx - this.x, cy - this.y);
 
         if (дистанция < 15) {
             if (_войтиВГарнизон) _войтиВГарнизон(this, з);
             this.приказВойтиВ = null;
+            this.путь = null;
             return;
         }
 
-        const шаг = this.скорость * кадровПрошло, k = Math.min(1, шаг / дистанция);
-        this.x += dx * k; this.y += dy * k;
+        if (точкаВЗдании(this.x, this.y, this.радиус) === з) {
+            this.войтиВЗдание(cx, cy, дистанция, кадровПрошло);
+            return;
+        }
+
+        const подход = точкаПодходаКЗданию(з, this.x, this.y, this.радиус);
+        const o = Math.hypot(подход.x - cx, подход.y - cy);
+        if (дистанция <= o + 2) {
+            this.войтиВЗдание(cx, cy, дистанция, кадровПрошло);
+            return;
+        }
+        if (this.идтиК(подход, кадровПрошло)) {
+            this.войтиВЗдание(cx, cy, дистанция, кадровПрошло);
+        }
+    }
+
+    войтиВЗдание(cx, cy, дистанция, кадровПрошло) {
+        this.путь = null;
+        const шаг = this.скорость * кадровПрошло;
+        const k = Math.min(1, шаг / Math.max(1, дистанция));
+        this.x += (cx - this.x) * k;
+        this.y += (cy - this.y) * k;
     }
 
     двигатьсяКЦели(кадровПрошло) {
@@ -215,32 +366,78 @@ export class Отряд {
         if (!точка && this.цель) точка = this.цель;
         if (!точка) return;
 
-        if (!this.обходнаяТочка && !прямойПутьСвободен(this.x, this.y, точка.x, точка.y)) {
-            const угол = найтиТочкуОбхода(this.x, this.y, точка.x, точка.y);
-            if (угол) this.обходнаяТочка = угол;
-        }
+        if (this.идтиК(точка, кадровПрошло) && !этоАтака) this.цель = null;
+    }
 
-        let текущаяЦель = this.обходнаяТочка || точка;
-        const dx = текущаяЦель.x - this.x, dy = текущаяЦель.y - this.y, d = Math.hypot(dx, dy);
-
-        if (d > 5) {
-            const шаг = this.скорость * кадровПрошло, k = Math.min(1, шаг / d);
-            let новаяX = this.x + dx * k, новаяY = this.y + dy * k;
-            const мыВнутри = точкаВЗдании(this.x, this.y, this.радиус);
-            const столкновение = мыВнутри ? null : точкаВЗдании(новаяX, новаяY, this.радиус);
-            
-            if (столкновение) {
-                const свобX = !точкаВЗдании(this.x + dx * k, this.y, this.радиус);
-                const свобY = !точкаВЗдании(this.x, this.y + dy * k, this.радиус);
-                if (свобX && !свобY) this.x += dx * k;
-                else if (свобY && !свобX) this.y += dy * k;
-                else if (свобX && свобY) { this.x += dx * k; this.y += dy * k; }
-                else this.обходнаяТочка = null;
-            } else { this.x = новаяX; this.y = новаяY; }
+    идтиК(t, кадровПрошло) {
+        const радиус = this.радиус;
+        if (прямойПутьСвободен(this.x, this.y, t.x, t.y)) {
+            this.путь = null;
         } else {
-            if (this.обходнаяТочка) this.обходнаяТочка = null;
-            else if (!этоАтака) this.цель = null;
+            if (!this.путьЦель ||
+                Math.hypot(this.путьЦель.x - t.x, this.путьЦель.y - t.y) > 40) {
+                this.путь = null;
+                this.таймерПути = 0;
+            }
+            if (!this.путь && this.таймерПути <= 0) {
+                this.путь = найтиПуть(this.x, this.y, t.x, t.y, радиус);
+                this.путьИндекс = 0;
+                this.путьЦель = { x: t.x, y: t.y };
+                this.таймерПути = 30;
+            }
         }
+
+        let цельДвижения = t;
+        if (this.путь && this.путь.length) {
+            while (this.путьИндекс < this.путь.length &&
+                Math.hypot(this.путь[this.путьИндекс].x - this.x, this.путь[this.путьИндекс].y - this.y) < 8) {
+                this.путьИндекс++;
+            }
+            if (this.путьИндекс < this.путь.length) {
+                цельДвижения = this.путь[this.путьИндекс];
+            } else {
+                this.путь = null;
+            }
+        }
+
+        const dx = цельДвижения.x - this.x, dy = цельДвижения.y - this.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 5) {
+            const шаг = this.скорость * кадровПрошло;
+            const k = Math.min(1, шаг / d);
+            const ux = dx * k, uy = dy * k;
+            if (точкаВЗдании(this.x, this.y, радиус) ||
+                !точкаВЗдании(this.x + ux, this.y + uy, радиус)) {
+                this.x += ux;
+                this.y += uy;
+            } else {
+                const свобX = !точкаВЗдании(this.x + ux, this.y, радиус);
+                const свобY = !точкаВЗдании(this.x, this.y + uy, радиус);
+                if (свобX) this.x += ux;
+                if (свобY) this.y += uy;
+                if (!свобX && !свобY) {
+                    this.шагнутьБоком(ux, uy);
+                    this.путь = null;
+                    this.таймерПути = 0;
+                }
+            }
+        }
+        return Math.hypot(t.x - this.x, t.y - this.y) <= 5;
+    }
+
+    шагнутьБоком(dx, dy) {
+        for (const f of [1, 0.5]) {
+            for (const s of [1, -1]) {
+                const nx = this.x - dy * s * f;
+                const ny = this.y + dx * s * f;
+                if (!точкаВЗдании(nx, ny, this.радиус)) {
+                    this.x = nx;
+                    this.y = ny;
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     стрелятьПоВрагу(всеЮниты) {
