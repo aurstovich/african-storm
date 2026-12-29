@@ -7,6 +7,7 @@ import { здания } from './world.js';
 import { камера, экранВМир, ограничитьКамеру, ШИРИНА_ЭКРАНА, ВЫСОТА_ЭКРАНА } from './camera.js';
 import { виднаТочка } from './fog.js';
 import { командаИгрока } from './match.js';
+import { цветКоманды, светлыйЦветКоманды } from './factions.js';
 
 let _юниты = null;
 
@@ -49,8 +50,7 @@ export function нарисоватьМиниКарту(контекст) {
         const mw = з.ширина * масштаб;
         const mh = з.высота * масштаб;
 
-        if (з.владелец === 'gurun') контекст.fillStyle = '#4a90d9';
-        else if (з.владелец === 'burun') контекст.fillStyle = '#d94a4a';
+        if (з.владелец) контекст.fillStyle = цветКоманды(з.владелец);
         else контекст.fillStyle = '#5a5a5a';
 
         контекст.fillRect(mx, my, mw, mh);
@@ -70,7 +70,7 @@ export function нарисоватьМиниКарту(контекст) {
 
                 контекст.beginPath();
                 контекст.arc(mx, my, 2, 0, Math.PI * 2);
-                контекст.fillStyle = ю.команда === 'gurun' ? '#6ab0f0' : '#f07070';
+                контекст.fillStyle = светлыйЦветКоманды(ю.команда);
                 контекст.fill();
             }
         }

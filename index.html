@@ -7,8 +7,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <title>Африканский шторм</title>
     <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/index-CMOpaZOV.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Dz09siF_.css">
+  <script type="module" crossorigin src="./assets/index-AwzisiN8.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B2NmMAec.css">
 </head>
 <body class="classic-mode">
 
@@ -130,6 +130,40 @@
                         <div id="sim-burun-morale-bar" style="height:100%; background:#4caf50; width:100%; border-radius:3px;"></div>
                     </div>
                 </div>
+
+                <div class="sim-team tanzania sim4-only" id="sim-team-tanzania">
+                    <div class="sim-team-head">
+                        <span class="sim-team-name tanzania">Танзания</span>
+                        <span class="sim-team-tag" id="sim-tanzania-tag">ИИ</span>
+                    </div>
+                    <div class="sim-stat"><span>🏢 Здания</span><b id="sim-tanzania-buildings">0</b></div>
+                    <div class="sim-stat"><span>⭐ Очки</span><b id="sim-tanzania-points">0</b></div>
+                    <div class="sim-stat"><span>📈 Доход</span><b id="sim-tanzania-income">+0 / 10с</b></div>
+                    <div class="sim-stat"><span>💸 Содержание</span><b id="sim-tanzania-upkeep">−0 / 10с</b></div>
+                    <div class="sim-stat"><span>🎖 Отряды</span><b id="sim-tanzania-units">0</b></div>
+                    <div class="sim-stat"><span>💀 Потери</span><b id="sim-tanzania-losses">0</b></div>
+                    <div class="sim-stat"><span>🛡 Мораль</span><b id="sim-tanzania-morale-text">100%</b></div>
+                    <div class="bar-wrap" style="height:6px;">
+                        <div id="sim-tanzania-morale-bar" style="height:100%; background:#4caf50; width:100%; border-radius:3px;"></div>
+                    </div>
+                </div>
+
+                <div class="sim-team zambia sim4-only" id="sim-team-zambia">
+                    <div class="sim-team-head">
+                        <span class="sim-team-name zambia">Замбия</span>
+                        <span class="sim-team-tag" id="sim-zambia-tag">ИИ</span>
+                    </div>
+                    <div class="sim-stat"><span>🏢 Здания</span><b id="sim-zambia-buildings">0</b></div>
+                    <div class="sim-stat"><span>⭐ Очки</span><b id="sim-zambia-points">0</b></div>
+                    <div class="sim-stat"><span>📈 Доход</span><b id="sim-zambia-income">+0 / 10с</b></div>
+                    <div class="sim-stat"><span>💸 Содержание</span><b id="sim-zambia-upkeep">−0 / 10с</b></div>
+                    <div class="sim-stat"><span>🎖 Отряды</span><b id="sim-zambia-units">0</b></div>
+                    <div class="sim-stat"><span>💀 Потери</span><b id="sim-zambia-losses">0</b></div>
+                    <div class="sim-stat"><span>🛡 Мораль</span><b id="sim-zambia-morale-text">100%</b></div>
+                    <div class="bar-wrap" style="height:6px;">
+                        <div id="sim-zambia-morale-bar" style="height:100%; background:#4caf50; width:100%; border-radius:3px;"></div>
+                    </div>
+                </div>
             </div>
 
             <div class="hud-block player-only" id="info-block">
@@ -194,6 +228,8 @@
             <div class="interv-sides">
                 <button class="interv-side-btn active" id="interv-side-gurun" data-side="gurun">Гурундия</button>
                 <button class="interv-side-btn" id="interv-side-burun" data-side="burun">Бурундия</button>
+                <button class="interv-side-btn sim4-only" id="interv-side-tanzania" data-side="tanzania">Танзания</button>
+                <button class="interv-side-btn sim4-only" id="interv-side-zambia" data-side="zambia">Замбия</button>
             </div>
             <div class="interv-row">
                 <button class="interv-btn" id="interv-points" title="Добавить очки выбранной стороне">+10 ⭐</button>
@@ -241,7 +277,8 @@
             <h1 class="game-logo">АФРИКАНСКИЙ ШТОРМ</h1>
             <div class="menu-subtitle">ГОРОД ГУРУН · 2024</div>
             <div class="menu-buttons">
-                <button class="menu-btn primary" id="btn-sim">СИМУЛЯЦИЯ БОЯ</button>
+                <button class="menu-btn primary" id="btn-sim">СИМУЛЯЦИЯ БОЯ · 2 ИИ</button>
+                <button class="menu-btn primary" id="btn-sim4">СИМУЛЯЦИЯ БОЯ · 4 ИИ</button>
                 <button class="menu-btn" id="btn-start">ИГРА ЗА ГУРУНДИЮ</button>
                 <button class="menu-btn" id="btn-continue" style="display:none">ПРОДОЛЖИТЬ</button>
                 <button class="menu-btn" id="btn-settings-main">НАСТРОЙКИ</button>
@@ -254,7 +291,7 @@
 
     <div id="sim-setup-menu" class="overlay hidden">
         <div class="menu-box sim-setup-box">
-            <h2 class="menu-header">СИМУЛЯЦИЯ БОЯ</h2>
+            <h2 class="menu-header" id="sim-setup-title">СИМУЛЯЦИЯ БОЯ · 2 ИИ</h2>
 
             <div class="settings-subtitle">Параметры боя</div>
             <div class="settings-row">
@@ -278,6 +315,18 @@
                         <option value="burun_5">за 5 минут</option>
                         <option value="burun_8">за 8 минут</option>
                         <option value="burun_12">за 12 минут</option>
+                    </optgroup>
+                    <optgroup label="Танзания обязана победить" class="setup-4only">
+                        <option value="tanzania_3">за 3 минуты</option>
+                        <option value="tanzania_5">за 5 минут</option>
+                        <option value="tanzania_8">за 8 минут</option>
+                        <option value="tanzania_12">за 12 минут</option>
+                    </optgroup>
+                    <optgroup label="Замбия обязана победить" class="setup-4only">
+                        <option value="zambia_3">за 3 минуты</option>
+                        <option value="zambia_5">за 5 минут</option>
+                        <option value="zambia_8">за 8 минут</option>
+                        <option value="zambia_12">за 12 минут</option>
                     </optgroup>
                 </select>
             </div>
@@ -304,6 +353,22 @@
             <div class="settings-row">
                 <label for="sim-difficulty-burun">ИИ Бурундии</label>
                 <select id="sim-difficulty-burun" class="settings-select">
+                    <option value="легкий">ЛЕГКИЙ</option>
+                    <option value="нормальный" selected>НОРМАЛЬНЫЙ</option>
+                    <option value="сложный">СЛОЖНЫЙ</option>
+                </select>
+            </div>
+            <div class="settings-row setup-4only">
+                <label for="sim-difficulty-tanzania">ИИ Танзании</label>
+                <select id="sim-difficulty-tanzania" class="settings-select">
+                    <option value="легкий">ЛЕГКИЙ</option>
+                    <option value="нормальный" selected>НОРМАЛЬНЫЙ</option>
+                    <option value="сложный">СЛОЖНЫЙ</option>
+                </select>
+            </div>
+            <div class="settings-row setup-4only">
+                <label for="sim-difficulty-zambia">ИИ Замбии</label>
+                <select id="sim-difficulty-zambia" class="settings-select">
                     <option value="легкий">ЛЕГКИЙ</option>
                     <option value="нормальный" selected>НОРМАЛЬНЫЙ</option>
                     <option value="сложный">СЛОЖНЫЙ</option>

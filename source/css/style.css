@@ -398,3 +398,15 @@ body.sim-mode #shop { margin-top: 0; }
     .sim-setup-box .settings-row label { width: 130px; font-size: 11px; }
     .settings-inline-hint { display: none; }
 }
+
+/* 4 ИИ: дополнительные фракции */
+body:not(.sim4-mode) .sim4-only { display: none !important; }
+.sim-team.tanzania { border-left-color: #4fbf7a; }
+.sim-team.zambia { border-left-color: #d9a441; }
+.sim-team-name.tanzania { color: #6fd99a; }
+.sim-team-name.zambia { color: #f0c86a; }
+.end-title.win-tanzania { color: #6fd99a; }
+.end-title.win-zambia { color: #f0c86a; }
+.interv-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.interv-sides .interv-side-btn { min-width: 0; }
+#sim-setup-menu:not(.mode4) .setup-4only { display: none !important; }

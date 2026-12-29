@@ -13,6 +13,7 @@ import {
     взятьУправление, вернутьИИ
 } from './match.js';
 import { показатьПодсказку } from './toast.js';
+import { цветКоманды } from './factions.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -20,18 +21,16 @@ export function подключитьПанельНаблюдателя({
     юниты, получитьСостояние, получитьЧекбоксПесочницы, имяСтороны, назначитьАктивностьИИ
 }) {
     function обновитьКнопкиСторон() {
-        $('interv-side-gurun').classList.toggle('active', получитьВыбраннуюСторону() === 'gurun');
-        $('interv-side-burun').classList.toggle('active', получитьВыбраннуюСторону() === 'burun');
         обновитьИнтерфейс();
     }
 
-    $('interv-side-gurun').addEventListener('click', () => {
-        установитьВыбраннуюСторону('gurun');
-        обновитьКнопкиСторон();
-    });
-    $('interv-side-burun').addEventListener('click', () => {
-        установитьВыбраннуюСторону('burun');
-        обновитьКнопкиСторон();
+    document.querySelectorAll('.interv-side-btn').forEach(кн => {
+        кн.addEventListener('click', () => {
+            const сторона = кн.dataset.side;
+            if (!сторона) return;
+            установитьВыбраннуюСторону(сторона);
+            обновитьКнопкиСторон();
+        });
     });
 
     $('interv-points').addEventListener('click', () => {
@@ -47,7 +46,7 @@ export function подключитьПанельНаблюдателя({
             const команда = получитьВыбраннуюСторону();
             const тип = кн.dataset.unit;
             if (создатьПодкреплениеСейчас(команда, тип)) {
-                const цвет = команда === 'gurun' ? '#6ab0f0' : '#f07070';
+                const цвет = цветКоманды(команда);
                 показатьПодсказку(`+ ${НАСТРОЙКИ.ЮНИТЫ[тип].НАЗВАНИЕ} · ${имяСтороны(команда)}`, цвет);
             }
         });
